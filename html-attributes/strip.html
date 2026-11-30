@@ -168,6 +168,14 @@
       <input type="checkbox" id="formatCheck" checked>
       整形する
     </label>
+    <label>
+      <input type="checkbox" id="flatDivCheck">
+      divの階層を1階層にする
+    </label>
+    <label>
+      <input type="checkbox" id="textOnlyCheck">
+      文章以外を除去
+    </label>
     <div class="keep-box">
       <label for="keepAttrs">残す属性:</label>
       <input type="text" id="keepAttrs" value="href, src, alt, colspan, rowspan" placeholder="例: href, src, alt">
@@ -186,6 +194,8 @@
   const inputEl = document.getElementById("inputHtml");
   const outputEl = document.getElementById("outputHtml");
   const formatCheckEl = document.getElementById("formatCheck");
+  const flatDivCheckEl = document.getElementById("flatDivCheck");
+  const textOnlyCheckEl = document.getElementById("textOnlyCheck");
   const keepAttrsEl = document.getElementById("keepAttrs");
   const convertBtn = document.getElementById("convertBtn");
   const clearBtn = document.getElementById("clearBtn");
@@ -214,6 +224,57 @@
         .map(s => s.trim().toLowerCase())
         .filter(Boolean)
     );
+  }
+
+  // style要素とscript要素を中身ごと削除
+  function removeStyleAndScript(root) {
+    root.querySelectorAll("style, script").forEach(el => el.remove());
+  }
+
+  // 文章系タグ(見出し・段落・改行・強調・リスト)以外のタグを外す(中のテキストは残す)
+  const TEXT_KEEP_TAGS = new Set([
+    "h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "strong", "em",
+    "ul", "ol", "li", "a", "div"
+  ]);
+
+  function unwrapNonText(root) {
+    root.querySelectorAll("*").forEach(el => {
+      const tag = el.tagName.toLowerCase();
+      if (TEXT_KEEP_TAGS.has(tag)) return;
+      const nodes = Array.from(el.childNodes);
+      // ブロック要素を外すと文字がくっつくので空白を補う
+      if (!INLINE_TAGS.has(tag)) nodes.push(el.ownerDocument.createTextNode(" "));
+      el.replaceWith(...nodes);
+    });
+  }
+
+  // div直下にテキスト(文章)があるか。span/a/strong等のインライン要素内のテキストも文章とみなす
+  function hasOwnText(div) {
+    return Array.from(div.childNodes).some(n => {
+      if (n.nodeType === Node.TEXT_NODE) return n.nodeValue.trim().length > 0;
+      if (n.nodeType === Node.ELEMENT_NODE) {
+        const t = n.tagName.toLowerCase();
+        return INLINE_TAGS.has(t) && t !== "br" && n.textContent.trim().length > 0;
+      }
+      return false;
+    });
+  }
+
+  // 1) テキストを持たないdivはタグを消して中身だけ残す(空のdivは丸ごと消える)
+  // 2) それでもdivの中にdivが残る場合は内側のdivのタグを外し、div は1階層のみにする
+  function flattenDivs(root) {
+    Array.from(root.querySelectorAll("div")).forEach(div => {
+      if (!div.parentNode) return;
+      if (!hasOwnText(div)) div.replaceWith(...div.childNodes);
+    });
+    Array.from(root.querySelectorAll("div")).forEach(div => {
+      const parent = div.parentElement;
+      if (parent && parent.closest("div")) {
+        const nodes = Array.from(div.childNodes);
+        nodes.push(div.ownerDocument.createTextNode(" "));
+        div.replaceWith(...nodes);
+      }
+    });
   }
 
   function cleanNode(node, allowedAttrs) {
@@ -338,46 +399,59 @@
 
     const allowedAttrs = getAllowedAttributes();
     const isFullDocument = /<!doctype|<html[\s>]|<head[\s>]|<body[\s>]/i.test(rawHtml);
+    const format = formatCheckEl.checked;
+    const textOnly = textOnlyCheckEl.checked;
+    const flatDiv = flatDivCheckEl.checked;
+
+    // 文章以外を除去する場合、aタグのhrefは必ず残す
+    if (textOnly) allowedAttrs.add("href");
+
+    function applyOptions(root) {
+      removeStyleAndScript(root);
+      if (textOnly) unwrapNonText(root);
+      if (flatDiv) flattenDivs(root);
+      cleanNode(root, allowedAttrs);
+    }
+
+    function serializeList(nodes) {
+      let out = "";
+      for (const n of nodes) {
+        out += format ? serializeFormatted(n, 0) : serializeCompact(n);
+      }
+      return out.trim();
+    }
 
     if (isFullDocument) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(rawHtml, "text/html");
-      cleanNode(doc.documentElement, allowedAttrs);
 
-      const doctypeMatch = rawHtml.match(/<!doctype[^>]*>/i);
-      const doctypeStr = doctypeMatch ? "<!DOCTYPE html>\n" : "";
-
-      if (formatCheckEl.checked) {
-        outputEl.value = doctypeStr + serializeFormatted(doc.documentElement, 0).trim();
+      if (textOnly) {
+        // 文章のみ抽出するので body の中身だけを対象にする
+        applyOptions(doc.body);
+        outputEl.value = serializeList(doc.body.childNodes);
       } else {
-        outputEl.value = doctypeStr + serializeCompact(doc.documentElement);
+        applyOptions(doc.documentElement);
+        const doctypeMatch = rawHtml.match(/<!doctype[^>]*>/i);
+        const doctypeStr = doctypeMatch ? "<!DOCTYPE html>\n" : "";
+        outputEl.value = format
+          ? doctypeStr + serializeFormatted(doc.documentElement, 0).trim()
+          : doctypeStr + serializeCompact(doc.documentElement);
       }
       previewArea.innerHTML = doc.body ? doc.body.innerHTML : "";
     } else {
       const template = document.createElement("template");
       template.innerHTML = rawHtml;
-      cleanNode(template.content, allowedAttrs);
-
-      if (formatCheckEl.checked) {
-        let out = "";
-        for (const child of template.content.childNodes) {
-          out += serializeFormatted(child, 0);
-        }
-        outputEl.value = out.trim();
-      } else {
-        let out = "";
-        for (const child of template.content.childNodes) {
-          out += serializeCompact(child);
-        }
-        outputEl.value = out;
-      }
+      applyOptions(template.content);
+      outputEl.value = serializeList(template.content.childNodes);
       previewArea.innerHTML = template.innerHTML;
     }
   }
 
   convertBtn.addEventListener("click", convertHtml);
-  formatCheckEl.addEventListener("change", () => {
-    if (inputEl.value.trim()) convertHtml();
+  [formatCheckEl, flatDivCheckEl, textOnlyCheckEl].forEach(el => {
+    el.addEventListener("change", () => {
+      if (inputEl.value.trim()) convertHtml();
+    });
   });
 
   clearBtn.addEventListener("click", () => {
@@ -388,7 +462,7 @@
     inputEl.focus();
   });
 
-  sampleBtn.addEventListener("click", () => {
+  if (sampleBtn) sampleBtn.addEventListener("click", () => {
     inputEl.value = [
       '<div id="main-box" class="wrapper active" data-id="1024" style="padding: 20px; background: #fff;">',
       '  <h2 class="title" style="color: navy;">見出しテキスト</h2>',
