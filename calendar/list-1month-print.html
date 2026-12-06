@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>カレンダー1か月印刷用</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .gallery a {
+      display: block;
+      background: #fff;
+      padding: 8px;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .gallery a:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.15);
+    }
+    .gallery img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>カレンダー1か月印刷用</h1>
+
+  <div class="gallery">
+    <a href="https://ok2nd.github.io/tool/calendar/month-holidays-print.html">
+      <img src="img/standard.jpg" alt="Standard">
+    </a>
+    <a href="https://ok2nd.github.io/tool/calendar/claude/month-holidays-print-indigo.html">
+      <img src="img/indigo.jpg" alt="Indigo">
+    </a>
+    <a href="https://ok2nd.github.io/tool/calendar/claude/month-holidays-print-pastel.html">
+      <img src="img/pastel.jpg" alt="Pastel">
+    </a>
+    <a href="https://ok2nd.github.io/tool/calendar/claude/month-holidays-print-forest.html">
+      <img src="img/forest.jpg" alt="Forest">
+    </a>
+    <a href="https://ok2nd.github.io/tool/calendar/claude/month-holidays-print-pop.html">
+      <img src="img/pop.jpg" alt="Pop">
+    </a>
+    <a href="https://ok2nd.github.io/tool/calendar/claude/month-holidays-print-slate.html">
+      <img src="img/slate.jpg" alt="Slate">
+    </a>
+    <a href="https://ok2nd.github.io/tool/calendar/claude/month-holidays-print-mono.html">
+      <img src="img/mono.jpg" alt="Mono">
+    </a>
+  </div>
+
+</body>
+</html>
