@@ -9,13 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--font:'Shippori Mincho','Hiragino Mincho ProN',serif;--ink:#1c2b45;--bg:#fff;--line:#b9c4d4;--month:#1f3a5f;--nav:#1f3a5f;--h-weight:500;--h-space:.12em;--d-weight:700;--cell:#fff;--sun:#b8352a;--sunbg:#fbf1ef;--sat:#2a5f96;--satbg:#eff4fa;--holbg:#fbf1ef;--hol-name:#d98b82;--prev:#c3ccd8;--prevbg:#f7f9fb;--th-sun:#b8352a;--th-sun-t:#fff;--th-wd:#1f3a5f;--th-wd-t:#fff;--th-sat:#2a5f96;--th-sat-t:#fff;}
+:root{--font:'Shippori Mincho','Hiragino Mincho ProN',serif;--ink:#1c2b45;--bg:#fff;--line:#b9c4d4;--month:#1f3a5f;--nav:#1f3a5f;--h-weight:500;--h-space:.12em;--d-weight:700;--cell:#fff;--sun:#b8352a;--sunbg:#fbf1ef;--sat:#2a5f96;--satbg:#eff4fa;--holbg:#fbf1ef;--hol-name:#d98b82;--prev:#8593a8;--prevbg:#f7f9fb;--th-sun:#b8352a;--th-sun-t:#fff;--th-wd:#1f3a5f;--th-wd-t:#fff;--th-sat:#2a5f96;--th-sat-t:#fff;}
 
 body { font-family: var(--font); color: var(--ink); background: var(--bg); margin: 25px 20px 2px 20px; }
 h2 { text-align: center; margin: 0; padding: 0; line-height: 2.2em; font-weight: var(--h-weight); letter-spacing: var(--h-space); }
 .current-month { font-size: 3.7em; color: var(--month); }
+.title-text { font-size: 1.35em; }
 table { border-collapse: collapse; width: 100%; }
-th { border: 2px solid var(--line); padding: 1px; text-align: center; width: 14%; font-size: 0.9em; font-weight: 500; letter-spacing: .15em; }
+th { border: 2px solid var(--line); padding: 1px; text-align: center; width: 14%; font-size: 0.9em; font-weight: 700; letter-spacing: .15em; }
 th.sunday { background: var(--th-sun); color: var(--th-sun-t); }
 th.weekday { background: var(--th-wd); color: var(--th-wd-t); }
 th.saturday { background: var(--th-sat); color: var(--th-sat-t); }
@@ -29,7 +30,7 @@ td.holiday { background-color: var(--holbg); color: var(--sun); }
 #comment { margin: 10px 8px; font-size: 12px; }
 @media print { .no-print { display: none; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 
-th{border-color:#1f3a5f;} td.holiday{background-image:linear-gradient(135deg,transparent 92%,#b8352a 92%);}
+td.holiday{background-image:linear-gradient(135deg,transparent 92%,#b8352a 92%);}
 </style>
 </head>
 <body>
@@ -50,7 +51,7 @@ function createCalendar(year, month) {
 		const nextMonth = new Date(year, month + 1);
 		header.innerHTML = `
 			<a class="month-navigation no-print" href="?y=${prevMonth.getFullYear()}&m=${prevMonth.getMonth() + 1}">＜＜　</a>
-			${year} <span class="current-month">${month + 1}</span> 月
+			<span class="title-text">${year}</span> <span class="current-month">${month + 1}</span> <span class="title-text">月</span>
 			<a class="month-navigation no-print" href="?y=${nextMonth.getFullYear()}&m=${nextMonth.getMonth() + 1}">　＞＞</a>
 		`;
 		calendarDiv.appendChild(header);
